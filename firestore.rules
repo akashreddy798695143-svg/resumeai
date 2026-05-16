@@ -1,0 +1,41 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    function isValidResumeVersion(data) {
+      return data.resumeText is string && data.resumeText.size() > 0 && data.resumeText.size() <= 100000 &&
+             data.analysis is map &&
+             data.versionName is string && data.versionName.size() > 0 && data.versionName.size() <= 100 &&
+             data.timestamp is timestamp;
+    }
+
+    match /users/{userId} {
+      match /resumeVersions/{versionId} {
+        allow read: if isOwner(userId);
+        
+        allow create: if isOwner(userId) && 
+                         isValidResumeVersion(request.resource.data) && 
+                         request.resource.data.timestamp == request.time;
+        
+        allow update: if isOwner(userId) && 
+                         isValidResumeVersion(request.resource.data) && 
+                         request.resource.data.timestamp == resource.data.timestamp;
+                         
+        allow delete: if isOwner(userId);
+      }
+    }
+    
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

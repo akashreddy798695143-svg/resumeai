@@ -1,0 +1,23 @@
+{
+  "entities": {
+    "resumeVersion": {
+      "title": "Resume Version",
+      "description": "A saved version of a resume and its analysis",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "resumeText": { "type": "string" },
+        "analysis": { "type": "object" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "versionName": { "type": "string" }
+      },
+      "required": ["userId", "resumeText", "analysis", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/resumeVersions/{versionId}": {
+      "schema": "resumeVersion",
+      "description": "Resume versions for a user"
+    }
+  }
+}
